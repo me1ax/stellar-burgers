@@ -9,7 +9,7 @@ import {
   resetPasswordApi,
   updateUserApi,
 } from '@utils/burger-api';
-import { deleteCookie } from '@utils/cookie';
+import { deleteCookie, setCookie } from '@utils/cookie';
 
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { TUser } from '@utils-types';
@@ -34,6 +34,7 @@ export const loginUser = createAsyncThunk<TUser, TLoginData>(
   async (data) => {
     const res = await loginUserApi(data);
     localStorage.setItem('refreshToken', res.refreshToken);
+    setCookie('accessToken', res.accessToken); // <-- добавлено
     return res.user;
   }
 );
@@ -43,6 +44,7 @@ export const registerUser = createAsyncThunk<TUser, TRegisterData>(
   async (data) => {
     const res = await registerUserApi(data);
     localStorage.setItem('refreshToken', res.refreshToken);
+    setCookie('accessToken', res.accessToken); // <-- добавлено
     return res.user;
   }
 );
@@ -62,7 +64,7 @@ export const updateUser = createAsyncThunk<TUser, Partial<TRegisterData>>(
 
 export const logoutUser = createAsyncThunk<void>('user/logout', async () => {
   await logoutApi();
-  localStorage.removeItem('refreshToken');
+  localStorage.clear(); // <-- заменено с removeItem('refreshToken')
   deleteCookie('accessToken');
 });
 

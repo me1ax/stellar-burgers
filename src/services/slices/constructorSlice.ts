@@ -1,4 +1,4 @@
-import { createSlice, nanoid } from '@reduxjs/toolkit';
+import { createSelector, createSlice, nanoid } from '@reduxjs/toolkit';
 
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type {
@@ -77,14 +77,20 @@ export const selectConstructorPrice = (state: TConstructorRootState): number => 
   return bunPrice + fillingsPrice;
 };
 
-export const selectIngredientCounts = (
-  state: TConstructorRootState
-): Record<string, number> => {
-  const { bun, ingredients } = state.burgerConstructor;
-  const counts: Record<string, number> = {};
-  ingredients.forEach((item) => {
-    counts[item._id] = (counts[item._id] ?? 0) + 1;
-  });
-  if (bun) counts[bun._id] = 2;
-  return counts;
-};
+const selectBurgerConstructor = (state: TConstructorRootState): TConstructorState =>
+  state.burgerConstructor;
+
+export const selectIngredientCounts = createSelector(
+  [selectBurgerConstructor],
+  (burgerConstructor: TConstructorState): Record<string, number> => {
+    const { bun, ingredients } = burgerConstructor;
+    const counts: Record<string, number> = {};
+    ingredients.forEach((item) => {
+      counts[item._id] = (counts[item._id] ?? 0) + 1;
+    });
+    if (bun) {
+      counts[bun._id] = 2;
+    }
+    return counts;
+  }
+);

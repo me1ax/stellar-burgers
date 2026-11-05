@@ -31,9 +31,9 @@ export const BurgerIngredients = (): React.JSX.Element => {
 
   const onTabClick = (tab: string): void => {
     setCurrentTab(tab as TTabMode);
-    if (tab === 'bun') titleBunRef.current?.scrollIntoView({ behavior: 'smooth' });
-    if (tab === 'main') titleMainRef.current?.scrollIntoView({ behavior: 'smooth' });
-    if (tab === 'sauce') titleSaucesRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const ref =
+      tab === 'bun' ? titleBunRef : tab === 'main' ? titleMainRef : titleSaucesRef;
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   const buns = useMemo(
